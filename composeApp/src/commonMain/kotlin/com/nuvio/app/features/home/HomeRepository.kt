@@ -49,6 +49,7 @@ object HomeRepository {
     private var currentRequestKey: String? = null
     private var currentDefinitions: List<HomeCatalogDefinition> = emptyList()
     private var cachedSections: Map<String, HomeCatalogSection> = emptyMap()
+    private var diskCacheChecked = false
     private var cachedCollectionHeroItems: List<MetaPreview> = emptyList()
     private var collectionHeroJob: Job? = null
     private var collectionHeroRequestKey: String? = null
@@ -102,6 +103,15 @@ object HomeRepository {
         activeJob?.cancel()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         activeJob = scope.launch {
+            if (!diskCacheChecked) {
+                // First load since launch (or profile switch): show the rows saved last run
+                // right away; every catalog is still fetched below and replaces them.
+                diskCacheChecked = true
+                if (cachedSections.isEmpty()) {
+                    cachedSections = HomeSectionsDiskCache.load().filterKeys(requestCacheKeys::contains)
+                    if (cachedSections.isNotEmpty()) publishCurrentState(isLoading = true, requestKey = requestKey)
+                }
+            }
             val settingsSnapshot = HomeCatalogSettingsRepository.snapshot()
             val prioritizedRequests = prioritizeDefinitions(
                 definitions = requests,
@@ -194,6 +204,7 @@ object HomeRepository {
             if (activeRequestKey != requestKey) return@launch
 
             cachedSections = loadedSections.toMap()
+            if (cachedSections.isNotEmpty()) HomeSectionsDiskCache.save(cachedSections)
             lastErrorMessage = firstErrorMessage
             activeRequestKey = null
             loadedRequestKey = requestKey
@@ -239,6 +250,7 @@ object HomeRepository {
         currentRequestKey = null
         currentDefinitions = emptyList()
         cachedSections = emptyMap()
+        diskCacheChecked = false
         cachedCollectionHeroItems = emptyList()
         collectionHeroJob?.cancel()
         collectionHeroJob = null

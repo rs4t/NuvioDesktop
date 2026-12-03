@@ -3,7 +3,9 @@ package com.nuvio.app.features.home
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.catalog.CatalogTarget
 import com.nuvio.app.features.details.MetaExternalRating
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class MetaPreview(
     val id: String,
     val type: String,
@@ -37,6 +39,7 @@ enum class PosterShape {
     Landscape,
 }
 
+@Serializable
 data class HomeCatalogSection(
     val key: String,
     val title: String,

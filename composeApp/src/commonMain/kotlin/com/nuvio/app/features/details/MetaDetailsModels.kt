@@ -48,6 +48,7 @@ enum class MoreLikeThisSource {
     SIMKL,
 }
 
+@kotlinx.serialization.Serializable
 data class MetaExternalRating(
     val source: String,
     val value: Double,

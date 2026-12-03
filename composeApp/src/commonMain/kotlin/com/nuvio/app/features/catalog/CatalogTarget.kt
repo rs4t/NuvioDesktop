@@ -3,10 +3,12 @@ package com.nuvio.app.features.catalog
 import com.nuvio.app.features.library.LibrarySortOption
 import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface CatalogTarget {
     val contentType: String
     val supportsPagination: Boolean
 
+    @Serializable
     data class Addon(
         val manifestUrl: String,
         override val contentType: String,
@@ -15,6 +17,7 @@ sealed interface CatalogTarget {
         override val supportsPagination: Boolean = false,
     ) : CatalogTarget
 
+    @Serializable
     data class Library(
         override val contentType: String,
         val sectionType: String,
@@ -23,6 +26,7 @@ sealed interface CatalogTarget {
         override val supportsPagination: Boolean = false
     }
 
+    @Serializable
     data class Server(
         val connectionId: String,
         val libraryId: String?,
@@ -32,6 +36,7 @@ sealed interface CatalogTarget {
         override val supportsPagination: Boolean = true
     }
 
+    @Serializable
     data class CollectionSource(
         val collectionId: String,
         val folderId: String,
